@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 # Creates an email alias in the local alias database.
 module Puppet
   Type.newtype(:mailalias) do
@@ -29,9 +31,7 @@ module Puppet
         recipient entries are mutually exclusive."
 
       validate do |value|
-        unless Puppet::Util.absolute_path?(value)
-          raise Puppet::Error, _("File paths must be fully qualified, not '%{value}'") % { value: value }
-        end
+        raise Puppet::Error, _("File paths must be fully qualified, not '%{value}'") % { value: value } unless Puppet::Util.absolute_path?(value)
       end
     end
 
@@ -55,6 +55,7 @@ module Puppet
         # to use the puppet implementation of `fail` rather than the default
         # ruby implementation
         fail _('You cannot specify both a recipient and a file')
+        # rubocop:enable Style/SignalException
       end
     end
   end

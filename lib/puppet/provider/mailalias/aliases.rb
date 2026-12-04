@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'puppet/provider/parsedfile'
 
 Puppet::Type.type(:mailalias).provide(
@@ -13,9 +15,7 @@ Puppet::Type.type(:mailalias).provide(
 
   record_line :aliases, fields: ['name', 'recipient'], separator: %r{\s*:\s*}, block_eval: :instance do
     def post_parse(record)
-      if record[:recipient]
-        record[:recipient] = record[:recipient].split(%r{\s*,\s*(?=(?:[^\"]*\"[^\"]*\")*[^\"]*$)}).map { |d| d.gsub(%r{^['"]|['"]$}, '') }
-      end
+      record[:recipient] = record[:recipient].split(%r{\s*,\s*(?=(?:[^\"]*"[^\"]*")*[^\"]*$)}).map { |d| d.gsub(%r{^['"]|['"]$}, '') } if record[:recipient]
       record
     end
 

@@ -7,9 +7,7 @@
   "source": "https://github.com/puppetlabs/puppetlabs-mailalias_core",
   "project_page": "https://github.com/puppetlabs/puppetlabs-mailalias_core",
   "issues_url": "https://github.com/puppetlabs/puppetlabs-mailalias_core/issues",
-  "dependencies": [
-
-  ],
+  "dependencies": [],
   "operatingsystem_support": [
     {
       "operatingsystem": "CentOS"
@@ -57,10 +55,10 @@
   "requirements": [
     {
       "name": "puppet",
-      "version_requirement": ">= 6.0.0 < 9.0.0"
+      "version_requirement": ">= 6.0.0 < 10.0.0"
     }
   ],
-  "pdk-version": "3.2.0",
-  "template-url": "https://github.com/puppetlabs/pdk-templates#3.2.0",
-  "template-ref": "tags/3.2.0-0-gb257ef1"
+  "pdk-version": "4.0.1",
+  "template-url": "https://github.com/puppetlabs/pdk-templates#4.0.1",
+  "template-ref": "tags/4.0.1-0-g826bc75"
 }

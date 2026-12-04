@@ -1,30 +1,21 @@
 ---
+.rubocop.yml:
+  cop_overrides:
+    # Puppet's type/provider DSL describes a resource in a single block.
+    Metrics/BlockLength:
+      Exclude:
+        - lib/puppet/type/mailalias.rb
+        - lib/puppet/provider/mailalias/aliases.rb
+    Metrics/MethodLength:
+      Max: 12
+    RSpec/MultipleExpectations:
+      Max: 2
+    RSpec/ExampleLength:
+      Max: 10
 Gemfile:
   optional:
     ":development":
-      - gem: beaker
-        version: '~> 6.0'
-        from_env: BEAKER_VERSION
-      - gem: beaker-abs
-        from_env: BEAKER_ABS_VERSION
-        version: '~> 1.0'
-      - gem: beaker-hostgenerator
-        from_env: BEAKER_HOSTGENERATOR_VERSION
-        version: '~> 2'
-      - gem: beaker-rspec
-        from_env: BEAKER_RSPEC_VERSION
-      # Prevent beaker-puppet from being installed on Ruby > 3.1 until
-      # beaker-puppet supports newer Rubies (PA-6136)
-      - gem: beaker-puppet
-        from_env: BEAKER_PUPPET_VERSION
-        version: '~> 4.0'
-        condition: Gem::Requirement.create('< 3.2.0').satisfied_by?(Gem::Version.new(RUBY_VERSION.dup))
-      - gem: async
-        version: '~> 1'
-      - gem: beaker-module_install_helper
-      - gem: nokogiri
-    ":system_tests":
-      - gem: voxpupuli-acceptance
+      - gem: syslog
 
 appveyor.yml:
   delete: true
@@ -32,8 +23,3 @@ appveyor.yml:
   delete: true
 .gitlab-ci.yml:
   delete: true
-# We still use the Vox acceptance Rake task instead of Litmus
-Rakefile:
-  requires:
-    - require: voxpupuli/acceptance/rake
-      conditional: Gem.loaded_specs.key? 'voxpupuli-acceptance'

@@ -101,3 +101,63 @@ Puppet Labs modules on the Puppet Forge are open projects, and community contrib
 We want to keep it as easy as possible to contribute changes so that our modules work in your environment. There are a few guidelines that we need contributors to follow so that we can have a chance of keeping on top of things.
 
 For more information, see our [module contribution guide.](https://docs.puppetlabs.com/forge/contributing.html)
+
+### Local validation
+
+This module uses PDK 4.0.1 and its matching templates:
+
+```sh
+pdk update --template-ref 4.0.1
+pdk validate
+pdk test unit
+```
+
+### Litmus acceptance tests
+
+See [prototype verification results](docs/acceptance-results.md) for the recorded
+platform matrix and remaining infrastructure blockers.
+
+Acceptance tests cover creating, modifying, querying, and deleting aliases, including
+idempotence. They use an isolated file in `/tmp`, not the system aliases database.
+Docker and access to the requested Puppet Core agent packages are required. Export
+`PUPPET_FORGE_TOKEN` through your environment; never put credentials in configuration
+files or command-line arguments.
+
+Prepare fixtures, then run one OS and exact agent version:
+
+```sh
+pdk bundle exec rake spec_prep
+pdk bundle exec rake 'litmus:provision[docker,litmusimage/debian:12]'
+PUPPET_VERSION=8.22.3 pdk bundle exec rake 'litmus:install_agent[puppetcore8]'
+pdk bundle exec rake litmus:install_module
+PUPPET_VERSION=8.22.3 pdk bundle exec rake litmus:acceptance:parallel
+pdk bundle exec rake litmus:tear_down
+```
+
+Always tear down the target, including after a failure. Despite the acceptance task's
+name, these commands provision only one target. The tests check `PUPPET_VERSION`
+against the installed agent when that environment variable is set.
+
+For the full checked platform matrix, use Python 3 and the serial runner:
+
+```sh
+python3 scripts/acceptance_matrix.py /path/to/agent-platforms.md --list
+python3 scripts/acceptance_matrix.py /path/to/agent-platforms.md --results /tmp/mailalias-acceptance --container-ssh-workaround
+```
+
+The runner reads only ✅ entries and exact Puppet versions from the document's table.
+It refuses a nonempty Litmus inventory, locks against concurrent matrix runs, and
+tears down each target before starting the next. Do not run other Litmus commands
+against this checkout while the runner is active. Results and per-pair logs are
+written to the results directory. Provisioning/package installation blockers are
+reported separately from acceptance failures; any unsuccessful pair produces a
+nonzero final exit status. Cleanup failure stops the matrix immediately. Each stage
+has a 600-second timeout, adjustable with `--stage-timeout`.
+
+The optional `--container-ssh-workaround` disables PAM for SSH only inside newly
+created RHEL-family test containers. This works around image PAM authentication
+failures in Docker, extending the provision module's existing EL7 workaround.
+It also exposes the installed Puppet executable through `/usr/local/bin` inside
+those containers, since disabling PAM bypasses `/etc/environment` on some images.
+It does not alter host SSH settings or the module under test. Results record when
+this workaround was used. Omit the option to test unmodified image SSH behavior.

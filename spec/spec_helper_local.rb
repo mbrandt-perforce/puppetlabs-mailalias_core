@@ -1,9 +1,11 @@
-dir = File.expand_path(File.dirname(__FILE__))
+# frozen_string_literal: true
+
+dir = __dir__
 $LOAD_PATH.unshift File.join(dir, 'lib')
 
 # So everyone else doesn't have to include this base constant.
 module PuppetSpec
-  FIXTURE_DIR = File.join(File.expand_path(File.dirname(__FILE__)), 'fixtures') unless defined?(FIXTURE_DIR)
+  FIXTURE_DIR = File.join(__dir__, 'fixtures') unless defined?(FIXTURE_DIR)
 end
 
 require 'puppet_spec/files'

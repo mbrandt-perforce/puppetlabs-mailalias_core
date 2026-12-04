@@ -1,3 +1,5 @@
+# frozen_string_literal: true
+
 require 'fileutils'
 require 'tempfile'
 require 'tmpdir'
@@ -48,7 +50,7 @@ module PuppetSpec::Files
 
   def self.file_containing(name, contents)
     file = tmpfile(name)
-    File.open(file, 'wb') { |f| f.write(contents) }
+    File.binwrite(file, contents)
     file
   end
 
@@ -64,7 +66,7 @@ module PuppetSpec::Files
     else
       text = contents[:posix]
     end
-    File.open(file, 'wb') { |f| f.write(text) }
+    File.binwrite(file, text)
     Puppet::FileSystem.chmod(0o755, file)
     file
   end
@@ -100,7 +102,7 @@ module PuppetSpec::Files
         dir_contained_in(tmp, v)
       else
         file = File.join(dir, k)
-        File.open(file, 'wb') { |f| f.write(v) }
+        File.binwrite(file, v)
       end
     end
     dir
@@ -116,7 +118,7 @@ module PuppetSpec::Files
     target_mode = if Puppet.features.microsoft_windows?
                     mode
                   else
-                    '10' + '%04i' % mode.to_i
+                    "10#{'%04i' % mode.to_i}"
                   end
     expect(actual_mode).to eq(target_mode)
   end
