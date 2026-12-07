@@ -74,6 +74,20 @@ $ cat /etc/mail/aliases
 ftp: root
 ```
 
+### Rebuilding the aliases database
+
+After writing a changed aliases source, the `aliases` provider runs `postalias`
+with that target path when available. If `postalias` is unavailable, it falls back
+to `newaliases` only for `/etc/aliases`. Rebuilds occur once per changed target;
+unchanged runs do not rebuild databases.
+
+Install the appropriate mail tools before managing aliases. If no suitable command
+is available, Puppet writes the source and warns that it cannot rebuild the database.
+Custom targets require `postalias` for automatic rebuilding. A rebuild command
+failure fails the resource update; the source has already been written, so repair
+the database manually after resolving the command failure. This behavior does not
+repair databases that were already stale when the source needs no changes.
+
 <a id="reference"></a>
 ## Reference
 
@@ -119,6 +133,10 @@ platform matrix and remaining infrastructure blockers.
 
 Acceptance tests cover creating, modifying, querying, and deleting aliases, including
 idempotence. They use an isolated file in `/tmp`, not the system aliases database.
+An opt-in [Postfix regression for issue #53](docs/issue-53-reproduction.md) checks
+compiled database freshness using real Postfix tools. It should only be enabled
+on a disposable target. See the [Postfix platform results](docs/issue-53-platform-results.md)
+for verification across `provision.yaml`.
 Docker and access to the requested Puppet Core agent packages are required. Export
 `PUPPET_FORGE_TOKEN` through your environment; never put credentials in configuration
 files or command-line arguments.
@@ -138,14 +156,27 @@ Always tear down the target, including after a failure. Despite the acceptance t
 name, these commands provision only one target. The tests check `PUPPET_VERSION`
 against the installed agent when that environment variable is set.
 
-For the full checked platform matrix, use Python 3 and the serial runner:
+For all platform/agent pairs in `provision.yaml`, including the Postfix regression:
+
+```sh
+MAILALIAS_POSTFIX_ACCEPTANCE=1 python3 scripts/acceptance_matrix.py \
+  provision.yaml --container-ssh-workaround --results /tmp/mailalias-postfix-acceptance
+```
+
+The YAML groups select Puppet 8.22.3 and 9.1.4, matching their current comments.
+Postfix installation supports apt, dnf, yum, and zypper; unavailable packages are
+prerequisite blockers, not successful regression tests.
+
+For the full checked platform matrix from the external document, use Python 3 and
+the serial runner:
 
 ```sh
 python3 scripts/acceptance_matrix.py /path/to/agent-platforms.md --list
 python3 scripts/acceptance_matrix.py /path/to/agent-platforms.md --results /tmp/mailalias-acceptance --container-ssh-workaround
 ```
 
-The runner reads only ✅ entries and exact Puppet versions from the document's table.
+For Markdown input, the runner reads only ✅ entries and exact Puppet versions
+from the document's table.
 It refuses a nonempty Litmus inventory, locks against concurrent matrix runs, and
 tears down each target before starting the next. Do not run other Litmus commands
 against this checkout while the runner is active. Results and per-pair logs are

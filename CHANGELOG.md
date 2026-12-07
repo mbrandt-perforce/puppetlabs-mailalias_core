@@ -5,6 +5,12 @@ All notable changes to this project will be documented in this file.
 
 The format is based on [Keep a Changelog](http://keepachangelog.com/en/1.0.0/) and this project adheres to [Semantic Versioning](http://semver.org).
 
+## Unreleased
+
+### Fixed
+
+- Rebuild changed mail aliases databases with `postalias`, or `newaliases` for `/etc/aliases`, when available ([#53](https://github.com/puppetlabs/puppetlabs-mailalias_core/issues/53)). Warn when no suitable tool is available and report rebuild command failures.
+
 ## [v1.2.0](https://github.com/puppetlabs/puppetlabs-mailalias_core/tree/v1.2.0) - 2024-03-20
 
 [Full Changelog](https://github.com/puppetlabs/puppetlabs-mailalias_core/compare/v1.1.0...v1.2.0)
