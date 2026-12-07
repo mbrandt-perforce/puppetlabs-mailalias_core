@@ -10,6 +10,21 @@ Puppet::Type.type(:mailalias).provide(
 ) do
   desc 'The alias provider for mailalias.'
 
+  optional_commands postalias: 'postalias', newaliases: 'newaliases'
+
+  def self.flush_target(target)
+    super
+
+    # ParsedFile calls this once per modified target, after batching its records.
+    if command(:postalias)
+      postalias(target)
+    elsif target == '/etc/aliases' && command(:newaliases)
+      newaliases
+    else
+      Puppet.warning("Cannot rebuild mail aliases database for #{target}: no suitable postalias/newaliases command is available")
+    end
+  end
+
   text_line :comment, match: %r{^#}
   text_line :blank, match: %r{^\s*$}
 
